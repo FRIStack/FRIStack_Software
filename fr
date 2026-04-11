@@ -1,0 +1,119 @@
+#!/usr/bin/env bash
+# fr — FRIstack build helper
+#
+# Usage:  fr build <boards>
+#
+# Boards are any combination of letters (case-insensitive, any order):
+#   C = CORE  (ESP32-S3)   apps/core_s3
+#   I = IOT   (ESP32-C6)   apps/iot_c6
+#   N = NODE  (ESP32-H2)   apps/node_h2
+#
+# Examples:
+#   fr build C       build CORE only
+#   fr build CI      build CORE + IOT
+#   fr build INC     build all three
+#   fr build c i n   same, spaces allowed
+#   fr build NIC     same, any order — always builds C→I→N
+
+set -euo pipefail
+
+REPO_ROOT="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
+APPS="$REPO_ROOT/FRIstack/firmware/ESP-IDF/apps"
+
+# Board registry: key → (dir, label)
+declare -A DIR=([C]="core_s3"           [I]="iot_c6"           [N]="node_h2")
+declare -A LBL=([C]="CORE  (ESP32-S3)"  [I]="IOT   (ESP32-C6)" [N]="NODE  (ESP32-H2)")
+ORDER=(C I N)  # canonical build order, regardless of input order
+
+# ── helpers ───────────────────────────────────────────────────────────────
+
+die()   { echo "fr: $*" >&2; exit 1; }
+rule()  { printf '%.0s─' {1..50}; echo; }
+
+check_idf() {
+    if ! command -v idf.py &>/dev/null; then
+        die "idf.py not found — run:  . \$IDF_PATH/export.sh"
+    fi
+}
+
+parse_boards() {
+    # Merge all remaining args into one uppercase string, then extract known letters
+    local raw
+    raw="$(echo "$*" | tr '[:lower:]' '[:upper:]')"
+
+    local selected=()
+    for k in "${ORDER[@]}"; do
+        [[ "$raw" == *"$k"* ]] && selected+=("$k")
+    done
+
+    if [[ ${#selected[@]} -eq 0 ]]; then
+        echo "fr: no valid board letter in '$*' — use C, I, N" >&2
+        return 1
+    fi
+
+    echo "${selected[@]}"
+}
+
+# ── commands ──────────────────────────────────────────────────────────────
+
+cmd_build() {
+    [[ $# -eq 0 ]] && { cmd_help; exit 1; }
+    check_idf
+
+    read -ra boards <<< "$(parse_boards "$@")"
+
+    local failed=()
+
+    for k in "${boards[@]}"; do
+        local dir="$APPS/${DIR[$k]}"
+        rule
+        echo "  Building ${LBL[$k]}"
+        rule
+        if idf.py -C "$dir" build; then
+            echo "  ✓ ${LBL[$k]}"
+        else
+            echo "  ✗ ${LBL[$k]}  FAILED"
+            failed+=("${LBL[$k]}")
+        fi
+        echo
+    done
+
+    rule
+    if [[ ${#failed[@]} -gt 0 ]]; then
+        echo "  FAILED: ${failed[*]}"
+        exit 1
+    else
+        echo "  All builds passed"
+    fi
+}
+
+cmd_help() {
+    cat <<'EOF'
+fr — FRIstack build helper
+
+  fr build <boards>    build selected boards
+  fr help              show this message
+
+Board letters (case-insensitive, any order, can be combined or spaced):
+  C = CORE  (ESP32-S3)
+  I = IOT   (ESP32-C6)
+  N = NODE  (ESP32-H2)
+
+Examples:
+  fr build C       CORE only
+  fr build CI      CORE + IOT
+  fr build INC     all three  (always built in C→I→N order)
+  fr build n c     NODE + CORE (order normalized)
+EOF
+}
+
+# ── dispatch ──────────────────────────────────────────────────────────────
+
+CMD="${1:-help}"
+shift || true
+
+case "$CMD" in
+    build) cmd_build "$@" ;;
+    help|--help|-h) cmd_help ;;
+    *) die "unknown command '$CMD' — try: fr help" ;;
+esac

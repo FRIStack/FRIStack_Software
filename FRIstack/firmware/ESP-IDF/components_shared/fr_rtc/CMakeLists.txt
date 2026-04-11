@@ -1,0 +1,14 @@
+idf_component_register(
+  SRCS
+    "src/fr_rtc.c"
+  INCLUDE_DIRS
+    "include"
+  PRIV_INCLUDE_DIRS
+    "src"
+  REQUIRES
+    driver
+    freertos
+    log
+    esp_hw_support 
+    soc
+)

@@ -1,0 +1,5 @@
+[wokwi]
+version = 1
+elf = "../../firmware/ESP-IDF/apps/core_s3/build/core_s3.elf"
+firmware = "../../firmware/ESP-IDF/apps/core_s3/build/core_s3.bin"
+

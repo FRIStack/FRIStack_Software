@@ -1,0 +1,55 @@
+{
+  "name": "iot_c6",
+  "version": 1,
+  "author": "Marián Bobček",
+  "description": "Custom ESP32-C6 board",
+  "chip": "esp32-c6",
+  "width": 51,
+  "height": 51,
+  "image": "board.svg",
+  "pins": {
+
+    "ESP_PWR_2":   { "x": 6.8, "y": 28, "target": "power(3.3)" },
+    "GND.6":     { "x": 6.8, "y": 26.3, "target": "GND" },
+    "SDA_1":      { "x": 6.8, "y": 24.4, "target": "GPIO22" },
+    "SCL_1":      { "x": 6.8, "y": 22.5, "target": "GPIO23" },
+
+    "3V3":      { "x": 11.1, "y": 19.0, "target": "power(3.3)" },
+    "USB_N":    { "x": 11.1, "y": 21.5, "target": "GPIO12" },
+    "USB_P":    { "x": 11.1, "y": 24.0, "target": "GPIO13" },
+    "I2S_LRCK": { "x": 11.1, "y": 26.5, "target": "NC" },
+    "I2S_DIN":  { "x": 11.1, "y": 29.0, "target": "NC" },
+    "I2S_DOUT": { "x": 11.1, "y": 31.5, "target": "NC" },
+    "SDA":      { "x": 11.1, "y": 34.0, "target": "GPIO22" },
+    "SCL":      { "x": 11.1, "y": 36.5, "target": "GPIO23" },
+    "ADC1":     { "x": 11.1, "y": 39.0, "target": "NC" },
+    "GPIO14":   { "x": 11.1, "y": 41.5, "target": "NC" },
+    "GPIO17":   { "x": 11.1, "y": 44.1, "target": "NC" },
+    "GPIO18":   { "x": 11.1, "y": 46.5, "target": "GPIO18" },
+    "GND.1":    { "x": 11.1, "y": 49.1, "target": "GND" },
+
+    "GND.2":    { "x": 16.0, "y": 8.3,  "target": "GND" },
+    "5V.1":     { "x": 18.0, "y": 8.3,  "target": "power(5)" },
+
+    "5V":       { "x": 39, "y": 19.0, "target": "power(5)" },
+    "UART_TX":  { "x": 39, "y": 21.5, "target": "GPIO16" },
+    "UART_RX":  { "x": 39, "y": 24.0, "target": "GPIO17" },
+    "BOOT":     { "x": 39, "y": 26.5, "target": "GPIO9" },
+    "RST":      { "x": 39, "y": 29.0, "target": "CHIP_PU" },
+    "CS":       { "x": 39, "y": 31.5, "target": "GPIO19" },
+    "MISO":     { "x": 39, "y": 34.0, "target": "GPIO2" },
+    "SCK":      { "x": 39, "y": 36.5, "target": "GPIO6" },
+    "MOSI":     { "x": 39, "y": 39.0, "target": "GPIO4" },
+    "CAN_H":    { "x": 39, "y": 41.5, "target": "NC" },
+    "CAN_L":    { "x": 39, "y": 44.1, "target": "NC" },
+    "5V.2":     { "x": 39, "y": 46.5, "target": "power(5)" },
+    "GND.3":    { "x": 39, "y": 49.1, "target": "GND" },
+
+    "ESP_PWR_5":   { "x": 44.2, "y": 15.2, "target": "power(3.3)" },
+    "GND.4":     { "x": 44.2, "y": 17.2, "target": "GND" },
+    "ESP_PWR":   { "x": 44.2, "y": 13.8, "target": "power(3.3)" },
+    "GND.5":     { "x": 44.2, "y": 15.8, "target": "GND" },
+    "UART_TX_1":  { "x": 44.2, "y": 17.8, "target": "GPIO15" },
+    "UART_RX_1":  { "x": 44.2, "y": 19.9, "target": "GPIO16" }
+  }
+}

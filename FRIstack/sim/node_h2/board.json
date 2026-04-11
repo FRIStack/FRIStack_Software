@@ -1,0 +1,41 @@
+{
+  "name": "sensor_node_h2",
+  "version": 1,
+  "author": "Marián Bobček",
+  "description": "FRIStack Sensor Node (H2) - points for gold edge pins near JST",
+  "mcu": "esp32h2",
+  "width": 28,
+  "height": 51,
+  "image": "board.svg",
+  "pins": {
+
+    "ESP_PWR":   { "x": 22.7, "y": 7, "target": "power(3.3)" },
+    "GND.1":     { "x": 24.6, "y": 7, "target": "GND" },
+
+    "JST_L01": { "x": 6.2, "y": 17.4, "target": "NC" },
+    "JST_L02": { "x": 6.2, "y": 19.3, "target": "NC" },
+    "JST_L03": { "x": 6.2, "y": 21.1, "target": "NC" },
+    "JST_L04": { "x": 6.2, "y": 22.9, "target": "NC" },
+    "JST_L05": { "x": 6.2, "y": 24.8, "target": "NC" },
+    "JST_L06": { "x": 6.2, "y": 26.7, "target": "NC" },
+    "JST_L07": { "x": 6.2, "y": 31.2, "target": "NC" },
+    "JST_L08": { "x": 6.2, "y": 33.1, "target": "NC" },
+    "JST_L09": { "x": 6.2, "y": 35, "target": "NC" },
+    "JST_L10": { "x": 6.2, "y": 36.9, "target": "NC" },
+    "JST_L11": { "x": 6.2, "y": 38.8, "target": "NC" },
+
+
+    "JST_R01": { "x": 21.9, "y": 17.4, "target": "NC" },
+    "JST_R02": { "x": 21.9, "y": 19.3, "target": "NC" },
+    "JST_R03": { "x": 21.9, "y": 21.1, "target": "NC" },
+    "JST_R04": { "x": 21.9, "y": 22.9, "target": "NC" },
+    "JST_R05": { "x": 21.9, "y": 27.6, "target": "NC" },
+    "JST_R06": { "x": 21.9, "y": 29.5, "target": "NC" },
+    "JST_R07": { "x": 21.9, "y": 31.4, "target": "NC" },
+    "JST_R08": { "x": 21.9, "y": 33.3, "target": "NC" },
+    "JST_R09": { "x": 21.9, "y": 37.5, "target": "NC" },
+    "JST_R10": { "x": 21.9, "y": 39.4, "target": "NC" },
+    "JST_R11": { "x": 21.9, "y": 41.3, "target": "NC" },
+    "JST_R12": { "x": 21.9, "y": 43.2, "target": "NC" }
+  }
+}

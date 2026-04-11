@@ -1,0 +1,23 @@
+idf_component_register(
+    SRCS
+        "src/main.c"
+        "src/node_init.c"
+        "src/node_ble.c"
+        "src/node_cli.c"
+    INCLUDE_DIRS
+        "include"
+    REQUIRES
+        driver
+        esp_timer
+        freertos
+        nvs_flash
+        log
+        bt
+        bus
+        protocol
+        ble_proto
+        fr_rtc
+        console_local
+        board_config
+        board_id
+)

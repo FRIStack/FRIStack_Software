@@ -1,0 +1,30 @@
+idf_component_register(
+    SRCS
+        "src/main.c"
+        "src/iot_init.c"
+        "src/iot_cli.c"
+        "src/iot_can_handler.c"
+        "src/iot_sd_buf.c"
+        "src/iot_ble.c"
+        "src/iot_spi_ctrl.c"
+        "src/iot_sd_cli.c"
+    INCLUDE_DIRS
+        "include"
+    REQUIRES
+        driver
+        esp_timer
+        freertos
+        nvs_flash
+        log
+        bt
+        bus
+        sdmmc
+        fatfs
+        protocol
+        ble_proto
+        fr_rtc
+        console
+        console_local
+        board_config
+        board_id
+)

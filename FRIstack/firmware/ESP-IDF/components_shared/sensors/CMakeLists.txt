@@ -1,0 +1,10 @@
+idf_component_register(
+  SRCS
+    "src/sph0645.c"
+  INCLUDE_DIRS
+    "include"
+  REQUIRES
+    bus
+    freertos
+    log
+)

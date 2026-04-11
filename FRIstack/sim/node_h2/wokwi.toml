@@ -1,0 +1,4 @@
+[wokwi]
+version = 1
+elf = "../../firmware/ESP-IDF/apps/node_h2/build/node_h2.elf"
+firmware = "../../firmware/ESP-IDF/apps/node_h2/build/node_h2.bin"

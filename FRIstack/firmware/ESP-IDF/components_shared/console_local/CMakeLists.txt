@@ -1,0 +1,12 @@
+idf_component_register(
+    SRCS
+        "src/console.c"
+    INCLUDE_DIRS
+        "include"
+    REQUIRES
+        driver
+        freertos
+        log
+        console
+        board_config
+)

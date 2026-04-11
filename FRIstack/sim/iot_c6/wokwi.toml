@@ -1,0 +1,4 @@
+[wokwi]
+version = 1
+elf = "../../firmware/ESP-IDF/apps/iot_c6/build/iot_c6.elf"
+firmware = "../../firmware/ESP-IDF/apps/iot_c6/build/iot_c6.bin"

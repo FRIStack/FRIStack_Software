@@ -1,0 +1,35 @@
+# build artifacts
+build/
+*.bin
+*.elf
+*.map
+*.o
+*.a
+
+# ESP-IDF
+sdkconfig
+sdkconfig.old
+esp_idf_project_configuration.json
+managed_components/
+dependencies.lock
+
+# IDEs
+.vscode/
+.idea/
+
+# WSL artifact
+*:Zone.Identifier
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Rust
+target/
+
+# Claude Code
+.claude/
+
+# macOS
+.DS_Store

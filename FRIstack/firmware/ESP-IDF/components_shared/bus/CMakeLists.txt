@@ -1,0 +1,17 @@
+idf_component_register(
+  SRCS
+    "src/bus_i2c.c"
+    "src/bus_i2s.c"
+    "src/bus_spi.c"
+    "src/bus_twai.c"
+    "src/bus_uart.c"
+  INCLUDE_DIRS
+    "include"
+  PRIV_INCLUDE_DIRS
+    "src"
+  REQUIRES
+    freertos
+    log
+    driver
+    esp_driver_i2s
+)

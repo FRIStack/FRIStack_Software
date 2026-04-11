@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "author": "Marian Bobcek",
+  "editor": "wokwi",
+  "parts": [
+    { "type": "board-esp32-c6-devkitc-1", "id": "board", "top": 80, "left": 120 },
+
+
+    { "type": "wokwi-led", "id": "led1", "top": 260, "left": 380, "attrs": { "color": "red" } },
+    { "type": "wokwi-ssd1306", "id": "oled1", "top": 80, "left": 420, "attrs": { "i2cAddress": "0x3c" } },
+	{ "type": "wokwi-ssd1306", "id": "oled2", "top": 80, "left": 400, "attrs": { "i2cAddress": "0x3c" } }
+  ],
+  "connections": [
+    [ "board:SDA", "oled1:SDA", "green" ],
+    [ "board:SCL", "oled1:SCL", "green" ],
+    [ "board:3V3", "oled1:VCC", "red" ],
+    [ "board:GND.1", "oled1:GND", "black" ],
+
+    [ "board:MOSI", "led1:A", "green" ],
+    [ "board:GND.1", "led1:C", "black" ]
+  ]
+}

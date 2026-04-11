@@ -1,0 +1,9 @@
+idf_component_register(
+    INCLUDE_DIRS
+        "include"
+        "include/core"
+        "include/iot"
+        "include/node"
+    REQUIRES
+        header_cfg
+)
