@@ -31,3 +31,20 @@ Build all boards:
 ```bash
 ./fr build CINU
 ```
+
+## Build status on this branch (verified against the v5.5 toolchain)
+
+| Board | App | Status |
+|-------|-----|--------|
+| CORE (ESP32-S3)      | `core_s3`    | ✅ builds |
+| NODE (ESP32-H2)      | `node_h2`    | ✅ builds |
+| UI   (CoreS3 Lite)   | `ui_s3_lite` | ✅ builds |
+| IOT  (ESP32-C6)      | `iot_c6`     | ⚠️ fails — see below |
+
+**IOT open item (not version-related):** `iot_c6/main/src/iot_ifaces.c` references
+pin macros that are not defined in `board_config/include/iot/iot_pins.h`:
+`PIN_HDR_RST` (the IOT programming header has only `PIN_HDR_BOOT`) and
+`PIN_GPIO17` (only `PIN_GPIO18` is exposed as general-purpose). These are
+hardware-pin choices, so they were left for a deliberate decision rather than
+guessed. Define the correct pins in `iot_pins.h` (or adjust the interface
+table) and IOT will build too.
