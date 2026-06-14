@@ -15,6 +15,7 @@ idf_component_register(
         log
         bt
         bus
+        iface_mgr
         protocol
         ble_proto
         fr_rtc

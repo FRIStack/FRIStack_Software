@@ -123,7 +123,7 @@ static void mic_monitor_task(void *arg)
             uint32_t rms = (uint32_t)sqrtf((float)(sum_sq / got));
             /* simple bar: scale rms (0-131071) to 40 chars */
             int bar = (int)(rms * 40UL / 131071);
-            printf("[mic] rms=%6u |", rms);
+            printf("[mic] rms=%6lu |", (unsigned long)rms);
             for (int i = 0; i < bar && i < 40; i++) putchar('#');
             putchar('\n');
         }

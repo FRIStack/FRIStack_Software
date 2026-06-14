@@ -8,13 +8,12 @@
 #include "freertos/task.h"
 
 #include "soc/soc_caps.h"
-#include "esp_private/rtc_clk.h"     // rtc_clk_32k_enable, rtc_clk_cal, RTC_CAL_*
 
-#if CONFIG_IDF_TARGET_ESP32S3
-#  include "soc/rtc.h"               // rtc_slow_freq_t, RTC_SLOW_FREQ_32K_XTAL
-#elif CONFIG_IDF_TARGET_ESP32C6 || CONFIG_IDF_TARGET_ESP32H2
-#  include "soc/clk_tree_defs.h"     // soc_rtc_slow_clk_src_t, SOC_RTC_SLOW_CLK_SRC_XTAL32K
-#endif
+// All RTC clock helpers used below (rtc_clk_32k_enable, rtc_clk_cal,
+// RTC_CAL_32K_XTAL, rtc_clk_slow_freq_get / rtc_clk_slow_src_get and the
+// matching slow-clock-source enums) are declared in the per-target soc/rtc.h
+// exported by esp_hw_support — for S3, C6 and H2 alike.
+#include "soc/rtc.h"
 
 #define FR_RTC_SUPPORTED \
     (CONFIG_IDF_TARGET_ESP32S3 || CONFIG_IDF_TARGET_ESP32C6 || CONFIG_IDF_TARGET_ESP32H2)

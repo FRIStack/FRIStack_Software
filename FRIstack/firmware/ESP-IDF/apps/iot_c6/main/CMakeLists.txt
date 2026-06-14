@@ -19,6 +19,7 @@ idf_component_register(
         log
         bt
         bus
+        iface_mgr
         sdmmc
         fatfs
         protocol
