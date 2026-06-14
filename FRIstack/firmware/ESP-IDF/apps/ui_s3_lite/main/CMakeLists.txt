@@ -1,0 +1,20 @@
+idf_component_register(
+    SRCS
+        "src/main.c"
+        "src/ui_state.c"
+        "src/ui_pages.c"
+        "src/ui_wifi.c"
+        "src/ui_power.c"
+    INCLUDE_DIRS
+        "include"
+    REQUIRES
+        driver
+        esp_driver_i2c
+        freertos
+        log
+        esp_timer
+        nvs_flash
+        esp_wifi
+        esp_event
+        esp_netif
+)

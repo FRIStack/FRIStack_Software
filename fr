@@ -1,57 +1,102 @@
 #!/usr/bin/env bash
-# fr — FRIstack build helper
+# fr — FRIstack build/flash helper
 #
-# Usage:  fr build <boards>
+# Usage:  fr <command> <boards> [--port /dev/ttyXXX]
 #
 # Boards are any combination of letters (case-insensitive, any order):
-#   C = CORE  (ESP32-S3)   apps/core_s3
-#   I = IOT   (ESP32-C6)   apps/iot_c6
-#   N = NODE  (ESP32-H2)   apps/node_h2
+#   C = CORE  (ESP32-S3)        apps/core_s3
+#   I = IOT   (ESP32-C6)        apps/iot_c6
+#   N = NODE  (ESP32-H2)        apps/node_h2
+#   U = UI    (M5Stack CoreS3 Lite)  apps/ui_s3_lite
+#
+# Commands:
+#   build       <boards>              build only
+#   flash       <board>  [--port P]   build + flash (single board)
+#   monitor     <board>  [--port P]   serial monitor (single board)
+#   fm          <board>  [--port P]   flash + monitor (single board)
+#   clean       [boards]              fullclean (default: all)
+#   menuconfig  <board>               menuconfig interactive (single board)
+#   size        [boards]              binary size report
+#   help                              show this message
+#
+# Default port: /dev/ttyACM0 for CORE (S3), /dev/ttyUSB0 for IOT/NODE,
+#               /dev/ttyACM1 for UI (CoreS3 Lite)
 #
 # Examples:
-#   fr build C       build CORE only
-#   fr build CI      build CORE + IOT
-#   fr build INC     build all three
-#   fr build c i n   same, spaces allowed
-#   fr build NIC     same, any order — always builds C→I→N
+#   fr build CI           build CORE + IOT
+#   fr build INC          build all three (always C→I→N)
+#   fr build U            build UI (CoreS3 Lite)
+#   fr flash C            build + flash CORE on /dev/ttyACM0
+#   fr flash U            build + flash UI on /dev/ttyACM1
+#   fr flash I --port /dev/ttyUSB1   flash IOT on custom port
+#   fr fm C               flash CORE then open monitor
+#   fr fm U               flash + monitor UI
+#   fr monitor I          open IOT serial monitor
+#   fr clean              fullclean all
+#   fr clean N            fullclean NODE only
+#   fr menuconfig C       open CORE menuconfig
+#   fr size CIN           size report for all boards
 
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
 APPS="$REPO_ROOT/FRIstack/firmware/ESP-IDF/apps"
 
-# Board registry: key → (dir, label)
-declare -A DIR=([C]="core_s3"           [I]="iot_c6"           [N]="node_h2")
-declare -A LBL=([C]="CORE  (ESP32-S3)"  [I]="IOT   (ESP32-C6)" [N]="NODE  (ESP32-H2)")
-ORDER=(C I N)  # canonical build order, regardless of input order
+declare -A DIR=([C]="core_s3"           [I]="iot_c6"           [N]="node_h2"  [U]="ui_s3_lite")
+declare -A LBL=([C]="CORE  (ESP32-S3)"  [I]="IOT   (ESP32-C6)" [N]="NODE  (ESP32-H2)" [U]="UI    (CoreS3 Lite)")
+# Default serial port per board (override with --port)
+declare -A DPORT=([C]="/dev/ttyACM0"    [I]="/dev/ttyUSB0"      [N]="/dev/ttyUSB0"     [U]="/dev/ttyACM1")
+ORDER=(C I N U)
 
 # ── helpers ───────────────────────────────────────────────────────────────
 
-die()   { echo "fr: $*" >&2; exit 1; }
-rule()  { printf '%.0s─' {1..50}; echo; }
+die()  { echo "fr: $*" >&2; exit 1; }
+rule() { printf '%.0s─' {1..50}; echo; }
 
 check_idf() {
-    if ! command -v idf.py &>/dev/null; then
-        die "idf.py not found — run:  . \$IDF_PATH/export.sh"
-    fi
+    command -v idf.py &>/dev/null || die "idf.py not found — run:  . \$IDF_PATH/export.sh"
+}
+
+# Sets G_PORT and G_ARGS (remaining args after stripping --port)
+G_PORT=""
+G_ARGS=()
+extract_port() {
+    G_PORT=""
+    G_ARGS=()
+    while [[ $# -gt 0 ]]; do
+        case "$1" in
+            --port)
+                [[ $# -lt 2 ]] && die "--port requires a value"
+                G_PORT="$2"; shift 2 ;;
+            --port=*)
+                G_PORT="${1#--port=}"; shift ;;
+            *) G_ARGS+=("$1"); shift ;;
+        esac
+    done
 }
 
 parse_boards() {
-    # Merge all remaining args into one uppercase string, then extract known letters
     local raw
     raw="$(echo "$*" | tr '[:lower:]' '[:upper:]')"
-
     local selected=()
     for k in "${ORDER[@]}"; do
         [[ "$raw" == *"$k"* ]] && selected+=("$k")
     done
-
-    if [[ ${#selected[@]} -eq 0 ]]; then
-        echo "fr: no valid board letter in '$*' — use C, I, N" >&2
-        return 1
-    fi
-
+    [[ ${#selected[@]} -eq 0 ]] && { echo "fr: no valid board letter in '$*' — use C, I, N, U" >&2; return 1; }
     echo "${selected[@]}"
+}
+
+# Require exactly one board; print its key
+parse_single_board() {
+    local raw
+    raw="$(echo "$*" | tr '[:lower:]' '[:upper:]')"
+    local selected=()
+    for k in "${ORDER[@]}"; do
+        [[ "$raw" == *"$k"* ]] && selected+=("$k")
+    done
+    [[ ${#selected[@]} -eq 0 ]] && die "no valid board letter in '$*' — use C, I, N, or U"
+    [[ ${#selected[@]} -gt 1 ]] && die "this command works on one board at a time (got: ${selected[*]})"
+    echo "${selected[0]}"
 }
 
 # ── commands ──────────────────────────────────────────────────────────────
@@ -59,51 +104,130 @@ parse_boards() {
 cmd_build() {
     [[ $# -eq 0 ]] && { cmd_help; exit 1; }
     check_idf
-
     read -ra boards <<< "$(parse_boards "$@")"
-
     local failed=()
-
     for k in "${boards[@]}"; do
         local dir="$APPS/${DIR[$k]}"
-        rule
-        echo "  Building ${LBL[$k]}"
-        rule
+        rule; echo "  Building ${LBL[$k]}"; rule
         if idf.py -C "$dir" build; then
             echo "  ✓ ${LBL[$k]}"
         else
-            echo "  ✗ ${LBL[$k]}  FAILED"
-            failed+=("${LBL[$k]}")
+            echo "  ✗ ${LBL[$k]}  FAILED"; failed+=("${LBL[$k]}")
         fi
         echo
     done
-
     rule
-    if [[ ${#failed[@]} -gt 0 ]]; then
-        echo "  FAILED: ${failed[*]}"
-        exit 1
-    else
-        echo "  All builds passed"
-    fi
+    [[ ${#failed[@]} -gt 0 ]] && { echo "  FAILED: ${failed[*]}"; exit 1; }
+    echo "  All builds passed"
+}
+
+cmd_flash() {
+    [[ $# -eq 0 ]] && die "usage: fr flash <board> [--port /dev/ttyXXX]"
+    check_idf
+    extract_port "$@"
+    local k; k="$(parse_single_board "${G_ARGS[@]}")"
+    local dir="$APPS/${DIR[$k]}"
+    local port="${G_PORT:-${DPORT[$k]}}"
+    rule; echo "  Flash ${LBL[$k]}  →  $port"; rule
+    idf.py -C "$dir" build
+    idf.py -C "$dir" flash --port "$port"
+}
+
+cmd_monitor() {
+    [[ $# -eq 0 ]] && die "usage: fr monitor <board> [--port /dev/ttyXXX]"
+    check_idf
+    extract_port "$@"
+    local k; k="$(parse_single_board "${G_ARGS[@]}")"
+    local dir="$APPS/${DIR[$k]}"
+    local port="${G_PORT:-${DPORT[$k]}}"
+    rule; echo "  Monitor ${LBL[$k]}  →  $port  (Ctrl-] to exit)"; rule
+    idf.py -C "$dir" monitor --port "$port"
+}
+
+cmd_fm() {
+    [[ $# -eq 0 ]] && die "usage: fr fm <board> [--port /dev/ttyXXX]"
+    check_idf
+    extract_port "$@"
+    local k; k="$(parse_single_board "${G_ARGS[@]}")"
+    local dir="$APPS/${DIR[$k]}"
+    local port="${G_PORT:-${DPORT[$k]}}"
+    rule; echo "  Flash+Monitor ${LBL[$k]}  →  $port  (Ctrl-] to exit)"; rule
+    idf.py -C "$dir" build
+    idf.py -C "$dir" flash monitor --port "$port"
+}
+
+cmd_clean() {
+    check_idf
+    local boards_raw=("$@")
+    [[ ${#boards_raw[@]} -eq 0 ]] && boards_raw=(C I N U)
+    read -ra boards <<< "$(parse_boards "${boards_raw[@]}")"
+    for k in "${boards[@]}"; do
+        local dir="$APPS/${DIR[$k]}"
+        rule; echo "  Cleaning ${LBL[$k]}"; rule
+        idf.py -C "$dir" fullclean
+        echo
+    done
+}
+
+cmd_menuconfig() {
+    [[ $# -eq 0 ]] && die "usage: fr menuconfig <board>"
+    check_idf
+    local k; k="$(parse_single_board "$@")"
+    local dir="$APPS/${DIR[$k]}"
+    rule; echo "  Menuconfig ${LBL[$k]}"; rule
+    idf.py -C "$dir" menuconfig
+}
+
+cmd_size() {
+    check_idf
+    local boards_raw=("$@")
+    [[ ${#boards_raw[@]} -eq 0 ]] && boards_raw=(C I N U)
+    read -ra boards <<< "$(parse_boards "${boards_raw[@]}")"
+    for k in "${boards[@]}"; do
+        local dir="$APPS/${DIR[$k]}"
+        rule; echo "  Size: ${LBL[$k]}"; rule
+        idf.py -C "$dir" size
+        echo
+    done
 }
 
 cmd_help() {
     cat <<'EOF'
-fr — FRIstack build helper
+fr — FRIstack build/flash helper
 
-  fr build <boards>    build selected boards
-  fr help              show this message
+Commands:
+  fr build       <boards>             build (C→I→N order)
+  fr flash       <board>  [--port P]  build + flash
+  fr monitor     <board>  [--port P]  serial monitor (Ctrl-] to exit)
+  fr fm          <board>  [--port P]  flash + monitor (most common)
+  fr clean       [boards]             fullclean (default: all)
+  fr menuconfig  <board>              interactive menuconfig
+  fr size        [boards]             binary size report (default: all)
+  fr help                             show this message
 
-Board letters (case-insensitive, any order, can be combined or spaced):
-  C = CORE  (ESP32-S3)
-  I = IOT   (ESP32-C6)
-  N = NODE  (ESP32-H2)
+Board letters (case-insensitive, any order):
+  C = CORE  (ESP32-S3)        default port: /dev/ttyACM0
+  I = IOT   (ESP32-C6)        default port: /dev/ttyUSB0
+  N = NODE  (ESP32-H2)        default port: /dev/ttyUSB0
+  U = UI    (M5Stack CoreS3 Lite)  default port: /dev/ttyACM1
+
+Multi-board works for: build, clean, size
+Single-board only:     flash, monitor, fm, menuconfig
 
 Examples:
-  fr build C       CORE only
-  fr build CI      CORE + IOT
-  fr build INC     all three  (always built in C→I→N order)
-  fr build n c     NODE + CORE (order normalized)
+  fr build CI                   CORE + IOT
+  fr build INC                  all three (C→I→N)
+  fr build U                    UI (CoreS3 Lite)
+  fr flash C                    flash CORE on /dev/ttyACM0
+  fr flash U                    flash UI on /dev/ttyACM1
+  fr flash I --port /dev/ttyUSB1
+  fr fm C                       flash + open CORE monitor
+  fr fm U                       flash + open UI monitor
+  fr monitor I                  IOT monitor only
+  fr clean                      fullclean all boards (C I N U)
+  fr clean N                    fullclean NODE only
+  fr menuconfig C               CORE kconfig menu
+  fr size CIN                   size all boards
 EOF
 }
 
@@ -113,7 +237,13 @@ CMD="${1:-help}"
 shift || true
 
 case "$CMD" in
-    build) cmd_build "$@" ;;
+    build)       cmd_build       "$@" ;;
+    flash)       cmd_flash       "$@" ;;
+    monitor)     cmd_monitor     "$@" ;;
+    fm)          cmd_fm          "$@" ;;
+    clean)       cmd_clean       "$@" ;;
+    menuconfig)  cmd_menuconfig  "$@" ;;
+    size)        cmd_size        "$@" ;;
     help|--help|-h) cmd_help ;;
     *) die "unknown command '$CMD' — try: fr help" ;;
 esac

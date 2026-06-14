@@ -1,0 +1,35 @@
+menu "FRIstack UI"
+
+    config UI_WIFI_SSID
+        string "WiFi SSID"
+        default "RELENTLESS"
+        help
+            SSID of the WiFi network where the Claude usage PC bridge runs.
+
+    config UI_WIFI_PASS
+        string "WiFi password"
+        default "12345678"
+        help
+            WiFi password (WPA2). Leave empty for open networks.
+
+    config UI_BRIDGE_HOST
+        string "PC bridge host (IP or hostname)"
+        default "192.168.137.1"
+        help
+            IP address or hostname of the machine running server.mjs.
+
+    config UI_BRIDGE_PORT
+        int "PC bridge port"
+        default 8787
+        range 1 65535
+        help
+            TCP port the bridge listens on (default: 8787).
+
+    config UI_POLL_INTERVAL_MS
+        int "Usage poll interval (ms)"
+        default 10000
+        range 5000 3600000
+        help
+            How often to fetch /usage from the bridge.
+
+endmenu
