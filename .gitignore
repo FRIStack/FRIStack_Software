@@ -1,3 +1,7 @@
+# test/scratch apps
+FRIstack/firmware/ESP-IDF/apps/i2s_hello/
+FRIstack/firmware/ESP-IDF/apps/iot_passthrough/
+
 # build artifacts
 build/
 *.bin
@@ -28,8 +32,14 @@ __pycache__/
 # Rust
 target/
 
-# Claude Code
+# Local assistant files
+CLAUDE.md
 .claude/
+.codex/
+
+# local Obsidian handoff drafts; canonical notes live in the vault
+.obsidian/
+obsidian_drafts/
 
 # macOS
 .DS_Store
