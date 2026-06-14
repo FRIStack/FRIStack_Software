@@ -27,20 +27,6 @@
 
 static const char *TAG = "console";
 
-static int cmd_info(int argc, char **argv)
-{
-    (void)argc;
-    (void)argv;
-
-#ifdef BOARD_NAME
-    printf("Board: %s (%s)\n", BOARD_NAME, BOARD_MCU);
-#else
-    printf("FRIStack (unknown board)\n");
-#endif
-    printf("Type 'help' for list of commands.\n");
-    return 0;
-}
-
 static int cmd_features(int argc, char **argv)
 {
     (void)argc;
@@ -128,31 +114,6 @@ static int cmd_pins(int argc, char **argv)
     return 0;
 }
 
-static int cmd_usb(int argc, char **argv)
-{
-#ifdef USB_PATH_CORE
-    if (argc < 2) { printf("usb core|hd\n"); return 0; }
-
-    if (!strcmp(argv[1], "core")) {
-        usb_mux_set(USB_PATH_CORE);
-        printf("USB mux -> CORE\n");
-        return 0;
-    }
-    if (!strcmp(argv[1], "hd")) {
-        usb_mux_set(USB_PATH_HD);
-        printf("USB mux -> HD/IOT\n");
-        return 0;
-    }
-    printf("usb core|hd\n");
-    return 0;
-#else
-    (void)argc;
-    (void)argv;
-    printf("USB mux not available on this board\n");
-    return 0;
-#endif
-}
-
 static int cmd_usbstat(int argc, char **argv)
 {
     (void)argc;
@@ -191,30 +152,6 @@ static int cmd_sel(int argc, char **argv)
     (void)argc;
     (void)argv;
     printf("USB_SEL not defined\n");
-    return 0;
-#endif
-}
-
-static int cmd_iot(int argc, char **argv)
-{
-#ifndef USB_PATH_HD
-    (void)argc;
-    (void)argv;
-    printf("IOT control not available on this board\n");
-    return 0;
-#else
-    if (argc < 2) { printf("iot reset|dl|usb\n"); return 0; }
-
-    if (!strcmp(argv[1], "reset")) { printf("IOT reset normal\n"); return 0; }
-    if (!strcmp(argv[1], "dl"))    { printf("IOT download mode\n"); return 0; }
-    if (!strcmp(argv[1], "usb")) {
-        printf("IOT: download mode + USB->HD\n");
-        fflush(stdout);
-        vTaskDelay(pdMS_TO_TICKS(200));
-        usb_mux_set(USB_PATH_HD);
-        return 0;
-    }
-    printf("iot reset|dl|usb\n");
     return 0;
 #endif
 }
@@ -276,8 +213,12 @@ static int cmd_iotpulse(int argc, char **argv)
 
 void console_register_commands(void)
 {
-    /* NOTE: 'info' is NOT registered here — each board registers its own
-     * board-specific 'info' command in its CLI module. */
+    /* "info", "usb", "iot" are intentionally NOT registered here —
+     * each board registers its own implementation via its CLI module
+     * (core_cli_register / iot_cli_register / node_cli_register).
+     * esp_console rejects duplicate names, so the board-specific version
+     * must be registered first to avoid being silently overwritten by
+     * a generic stub. */
     ESP_ERROR_CHECK(esp_console_cmd_register(&(esp_console_cmd_t){
         .command = "features", .help = "Show hardware features",            .hint = NULL, .func = &cmd_features
     }));
@@ -285,16 +226,10 @@ void console_register_commands(void)
         .command = "pins",     .help = "Show pin assignments",              .hint = NULL, .func = &cmd_pins
     }));
     ESP_ERROR_CHECK(esp_console_cmd_register(&(esp_console_cmd_t){
-        .command = "usb",      .help = "Switch USB mux: usb core|hd",      .hint = NULL, .func = &cmd_usb
-    }));
-    ESP_ERROR_CHECK(esp_console_cmd_register(&(esp_console_cmd_t){
         .command = "usbstat",  .help = "Show USB mux state",               .hint = NULL, .func = &cmd_usbstat
     }));
     ESP_ERROR_CHECK(esp_console_cmd_register(&(esp_console_cmd_t){
         .command = "sel",      .help = "Drive USB_SEL pin: sel 0|1",       .hint = NULL, .func = &cmd_sel
-    }));
-    ESP_ERROR_CHECK(esp_console_cmd_register(&(esp_console_cmd_t){
-        .command = "iot",      .help = "IOT control: iot reset|dl|usb",    .hint = NULL, .func = &cmd_iot
     }));
     ESP_ERROR_CHECK(esp_console_cmd_register(&(esp_console_cmd_t){
         .command = "iotrst",   .help = "Drive IOT reset pin: iotrst 0|1",  .hint = NULL, .func = &cmd_iotrst

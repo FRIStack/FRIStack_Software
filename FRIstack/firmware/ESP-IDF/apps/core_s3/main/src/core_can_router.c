@@ -131,6 +131,7 @@ static void handle_usb_req(const bus_twai_frame_t *rx, const proto_frame8_t *f)
 
 static void handle_reset(const bus_twai_frame_t *rx, const proto_frame8_t *f)
 {
+    if (f->dst != NODE_CORE_S3) return;
     ESP_LOGW(TAG, "RESET requested by node=%u — rebooting in 100 ms", f->src);
     proto_frame8_t rsp = make_frame(NODE_CORE_S3, f->src, PF_ACK, 0, 0);
     can_send_frame(PRIO_RSP, MSG_PONG, &rsp);

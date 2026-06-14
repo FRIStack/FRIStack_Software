@@ -8,6 +8,7 @@ idf_component_register(
         "src/iot_ble.c"
         "src/iot_spi_ctrl.c"
         "src/iot_sd_cli.c"
+        "src/iot_ifaces.c"
     INCLUDE_DIRS
         "include"
     REQUIRES

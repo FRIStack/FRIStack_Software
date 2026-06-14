@@ -87,13 +87,13 @@ static const iface_desc_t s_iot_ifaces[] = {
         .on_disable = NULL,
     },
 
-    /* 6 — GPIO18 / SD card CS (shared; disable when SD is in use) */
+    /* 6 — SD card CS / GPIO18 (shared; usable as GPIO only when SD is inactive) */
     {
         .id         = 6,
         .type       = IFACE_TYPE_GPIO,
         .name       = "gpio18",
-        .label      = "GPIO18 / SD-card CS",
-        .pins       = IFACE_PINS_GPIO(PIN_GPIO18),
+        .label      = "SD-card CS / GPIO18",
+        .pins       = IFACE_PINS_GPIO(PIN_SPI_CS_SDCARD),
         .init_flags = 0,
         .on_enable  = NULL,
         .on_disable = NULL,

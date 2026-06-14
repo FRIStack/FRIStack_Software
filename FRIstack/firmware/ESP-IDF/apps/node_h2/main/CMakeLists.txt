@@ -4,6 +4,7 @@ idf_component_register(
         "src/node_init.c"
         "src/node_ble.c"
         "src/node_cli.c"
+        "src/node_ifaces.c"
     INCLUDE_DIRS
         "include"
     REQUIRES

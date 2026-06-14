@@ -41,6 +41,6 @@ DEFINE_HEADER(IOT_HDR_PROG,
 // ── HDR4: GPIO expansion header ────────────────────────────────────────────
 DEFINE_HEADER(IOT_HDR_GPIO_EXT,
     HDR_PIN_3V3(),
-    HDR_PIN_GPIO(PIN_GPIO18),
+    HDR_PIN_SPI_CS(PIN_SPI_CS_SDCARD),
     HDR_PIN_GND(),
 );

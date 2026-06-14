@@ -89,10 +89,14 @@ static int subcmd_node_reset(int argc, char **argv)
 
 static int cmd_node(int argc, char **argv)
 {
-    if (argc < 2 || !strcmp(argv[1], "reset")) {
+    if (argc < 2) {
+        printf("node reset\n");
+        return 0;
+    }
+    if (!strcmp(argv[1], "reset")) {
         return subcmd_node_reset(argc, argv);
     }
-    printf("node reset\n");
+    printf("Unknown subcommand. Usage: node reset\n");
     return 1;
 }
 

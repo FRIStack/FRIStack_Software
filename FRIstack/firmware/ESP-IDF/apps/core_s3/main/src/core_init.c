@@ -56,8 +56,8 @@ void spi_init_pins(void)
 
 void twai_init_pins(void)
 {
-    cfg_in_floating((gpio_num_t)PIN_I2C_SDA);
-    cfg_in_floating((gpio_num_t)PIN_I2C_SCL);
+    cfg_in_floating((gpio_num_t)PIN_CAN_RX);
+    cfg_out_level((gpio_num_t)PIN_CAN_TX, 1);
 }
 
 void uart0_init_pins(void)

@@ -39,11 +39,11 @@ DEFINE_HEADER(CORE_HDR_PROG_IOT,
 );
 
 // ── HDR4: GPIO expansion header ────────────────────────────────────────────
-// General-purpose breakout pins.
 // NOTE: GPIO17 is now PIN_I2S_BCLK — not available here.
+// GPIO18 doubles as SD card CS (SD card is on the IOT module).
 DEFINE_HEADER(CORE_HDR_GPIO_EXT,
     HDR_PIN_3V3(),
-    HDR_PIN_GPIO(PIN_GPIO18),
+    HDR_PIN_SPI_CS(PIN_SPI_CS_SDCARD),
     HDR_PIN_GND(),
 );
 

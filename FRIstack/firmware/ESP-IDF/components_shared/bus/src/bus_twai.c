@@ -308,9 +308,9 @@ esp_err_t bus_twai_set_bitrate(uint32_t bitrate)
      * fine. The core_can_router rx task reads via bus_twai_recv() which just
      * times out during the brief downtime. The queue and both tasks are kept
      * alive; only the TWAI peripheral is reinstalled with the new timing. */
+    s_ready = false;
     (void)twai_stop();
     (void)twai_driver_uninstall();
-    s_ready = false;
 
     s_cfg.bitrate = (int)bitrate;
 

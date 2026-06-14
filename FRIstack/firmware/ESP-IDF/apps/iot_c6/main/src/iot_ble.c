@@ -115,16 +115,41 @@ static int on_cccd_write(uint16_t conn_handle, const struct ble_gatt_error *erro
     return 0;
 }
 
-static int on_disc_dsc(uint16_t conn_handle, const struct ble_gatt_error *error,
-                        uint16_t chr_def_handle, const struct ble_gatt_dsc *dsc, void *arg)
+/* SENSOR CCCD discovery callback — called after STATUS CCCD discovery completes. */
+static int on_disc_dsc_sensor(uint16_t conn_handle, const struct ble_gatt_error *error,
+                               uint16_t chr_def_handle, const struct ble_gatt_dsc *dsc, void *arg)
 {
-    if (error->status == BLE_HS_EDONE) return 0;
-    if (error->status != 0) return 0;
-    if (!dsc) return 0;
-
-    uint16_t *target_cccd = (uint16_t *)arg;
+    (void)arg;
+    if (error->status == BLE_HS_EDONE) {
+        /* Both CCCDs now known — subscribe to STATUS first */
+        if (s_status_cccd != 0) {
+            uint16_t val = htole16(0x0001);
+            ble_gattc_write_flat(conn_handle, s_status_cccd,
+                                 &val, sizeof(val), on_cccd_write, NULL);
+        }
+        return 0;
+    }
+    if (error->status != 0 || !dsc) return 0;
     if (ble_uuid_u16(&dsc->uuid.u) == BLE_GATT_DSC_CLT_CFG_UUID16) {
-        *target_cccd = dsc->handle;
+        s_sensor_cccd = dsc->handle;
+    }
+    return 0;
+}
+
+/* STATUS CCCD discovery callback — called first after all characteristics found. */
+static int on_disc_dsc_status(uint16_t conn_handle, const struct ble_gatt_error *error,
+                               uint16_t chr_def_handle, const struct ble_gatt_dsc *dsc, void *arg)
+{
+    (void)arg;
+    if (error->status == BLE_HS_EDONE) {
+        /* STATUS CCCD done — chain to SENSOR CCCD discovery */
+        ble_gattc_disc_all_dscs(conn_handle, s_sensor_handle,
+                                s_cmd_handle - 1, on_disc_dsc_sensor, NULL);
+        return 0;
+    }
+    if (error->status != 0 || !dsc) return 0;
+    if (ble_uuid_u16(&dsc->uuid.u) == BLE_GATT_DSC_CLT_CFG_UUID16) {
+        s_status_cccd = dsc->handle;
     }
     return 0;
 }
@@ -133,26 +158,14 @@ static int on_disc_chr(uint16_t conn_handle, const struct ble_gatt_error *error,
                         const struct ble_gatt_chr *chr, void *arg)
 {
     if (error->status == BLE_HS_EDONE) {
-        /* All chars discovered — find CCCDs and subscribe */
-        ESP_LOGI(TAG, "chr discovery done  status=%d  cmd=%u sensor=%u status=%u",
-                 s_status_handle, s_sensor_handle, s_cmd_handle, s_status_handle);
+        /* All chars discovered — start sequential CCCD discovery then subscribe */
+        ESP_LOGI(TAG, "chr discovery done  status=%u  sensor=%u  cmd=%u",
+                 s_status_handle, s_sensor_handle, s_cmd_handle);
 
         s_disc_phase = DISC_CCCD_STATUS;
-        /* Discover CCCD for STATUS char */
+        /* STATUS CCCD first; on_disc_dsc_status chains to SENSOR, then subscribes */
         ble_gattc_disc_all_dscs(conn_handle, s_status_handle,
-                                s_sensor_handle - 1, on_disc_dsc, &s_status_cccd);
-        ble_gattc_disc_all_dscs(conn_handle, s_sensor_handle,
-                                s_cmd_handle - 1, on_disc_dsc, &s_sensor_cccd);
-
-        /* Start subscribing once CCCDs are found */
-        /* Small delay to let CCCD discovery complete, then write */
-        vTaskDelay(pdMS_TO_TICKS(200));
-
-        if (s_status_cccd != 0) {
-            uint16_t val = htole16(0x0001);   /* CCCD: enable notifications */
-            ble_gattc_write_flat(s_conn_handle, s_status_cccd,
-                                 &val, sizeof(val), on_cccd_write, NULL);
-        }
+                                s_sensor_handle - 1, on_disc_dsc_status, NULL);
         return 0;
     }
     if (error->status != 0 || !chr) return 0;
