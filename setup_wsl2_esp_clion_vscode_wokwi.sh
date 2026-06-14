@@ -13,7 +13,7 @@ set -euo pipefail
 # - After script: open folder in VS Code using `code .` from WSL.
 # - For CLion: set Toolchain = WSL and CMake profile points to WSL (GUI steps in README).
 
-ESP_IDF_VERSION="${ESP_IDF_VERSION:-v5.5.2}"
+ESP_IDF_VERSION="${ESP_IDF_VERSION:-v5.5.4}"
 ESP_IDF_DIR="${ESP_IDF_DIR:-$HOME/esp/esp-idf}"
 
 echo "==> Updating apt + installing packages"
@@ -42,8 +42,9 @@ fi
 echo "==> Installing ESP-IDF tools (python env, toolchains)"
 pushd "$ESP_IDF_DIR" >/dev/null
 
-# Install tools for common chips (adjust if you only need some)
-./install.sh esp32,esp32s3,esp32c6
+# Install toolchains for every target this project builds:
+#   esp32s3 -> CORE + UI, esp32c6 -> IOT, esp32h2 -> NODE (esp32 kept for misc/sims)
+./install.sh esp32,esp32s3,esp32c6,esp32h2
 
 # Make environment permanent in bashrc (safe idempotent append)
 BASHRC="$HOME/.bashrc"
